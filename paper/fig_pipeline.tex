@@ -43,7 +43,7 @@
 % training note
 \node[note, anchor=north west] (tn) at ($(img.west|-cross.south)+(0,-4mm)$) {%
 \textbf{Training (each backbone, independently):} ImageNet initialisation; AdamW, constant learning rate $4{\times}10^{-5}$, weight decay $10^{-4}$; effective batch 64; mixed precision; 15 epochs;
-How about this, soft-target cross-entropy with label smoothing 0.1; Stochastic Weight Averaging over epochs 11--15; in turn, the ensemble weight is fixed at $0.5$ (no tuning on test data).};
+Soft-target cross-entropy with label smoothing 0.1; Stochastic Weight Averaging over epochs 11--15; in turn, the ensemble weight is fixed at $0.5$ (no tuning on test data).};
 \end{tikzpicture}}
 \caption{Overview of the method. Each image is increased, resized to each backbone's native resolution and classified by two independently fine-tuned transformers with varied attention designs, in many respects. Their class probabilities are averaged with equal weight. At test time, augmentation and Mixup/CutMix are switched off.}
 \label{fig:arch}

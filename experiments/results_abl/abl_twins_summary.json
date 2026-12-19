@@ -1,0 +1,23 @@
+{
+  "model": "twins",
+  "train_seed": 42,
+  "n_val": 5400,
+  "classes": [
+    "AnnualCrop",
+    "Forest",
+    "HerbaceousVegetation",
+    "Highway",
+    "Industrial",
+    "Pasture",
+    "PermanentCrop",
+    "Residential",
+    "River",
+    "SeaLake"
+  ],
+  "acc_mix_swa": 0.9907407407407407,
+  "acc_mix_last": 0.9872222222222222,
+  "train_min_mix": 52.85907984574636,
+  "acc_nomix_swa": 0.9912962962962963,
+  "acc_nomix_last": 0.9868518518518519,
+  "train_min_nomix": 52.629835883776344
+}

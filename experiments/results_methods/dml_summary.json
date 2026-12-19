@@ -1,0 +1,21 @@
+{
+  "method": "deep mutual learning",
+  "lambda": 1.0,
+  "n_val": 5400,
+  "val_counts": [
+    575,
+    612,
+    573,
+    509,
+    498,
+    397,
+    504,
+    603,
+    546,
+    583
+  ],
+  "acc_twins_dml": 0.9896296296296296,
+  "acc_cross_dml": 0.992037037037037,
+  "acc_avg_ensemble_dml": 0.9916666666666667,
+  "train_min": 137.93676415681838
+}

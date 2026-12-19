@@ -1,0 +1,67 @@
+\section{Results}
+
+\subsection{Overall Performance}
+Table~\ref{tab:main} reports results on the 5{,}400-image validation set. Neither TTA nor stacking adds a further gain, which is proposing that the rotation and flip invariance learned during the training already encapsulates what geometric TTA can contribute, on the whole; and thus, the ensemble is boosting on the best single model by 0.09 percentage points (about five fewer deviations), in real-world scenarios.
+
+\begin{table}[t]
+\centering
+\caption{Accuracy on the 80/20 EuroSAT split (5{,}400 validation images).}
+\label{tab:main}
+\begin{tabular}{lcc}
+\toprule
+Method & Acc. (\%) & Macro F1 \\
+\midrule
+Twins-SVT-Base (SWA)         & 99.09 & 0.9905 \\
+CrossViT-Base (SWA)          & 99.11 & 0.9907 \\
+\textbf{Ensemble (ours)}     & \textbf{99.20} & \textbf{0.9916} \\
+Ensemble + 6-view TTA        & 99.17 & 0.9913 \\
+Stacking (5-fold CV)         & 99.20 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Per-Class Results}
+\begin{table}[t]
+\centering
+\caption{Per-class results of the ensemble.}
+\label{tab:perclass}
+\begin{tabular}{lccc}
+\toprule
+Class & Precision & Recall & F1 \\
+\midrule
+Annual Crop           & 0.976 & 0.998 & 0.987 \\
+Forest                & 1.000 & 1.000 & 1.000 \\
+Herbaceous Veg.       & 0.983 & 0.986 & 0.984 \\
+Highway               & 0.990 & 0.998 & 0.994 \\
+Industrial            & 0.996 & 0.994 & 0.995 \\
+Pasture               & 0.987 & 0.980 & 0.984 \\
+Permanent Crop        & 0.994 & 0.968 & 0.981 \\
+Residential           & 0.997 & 0.998 & 0.998 \\
+River                 & 0.996 & 0.993 & 0.995 \\
+Sea/Lake              & 1.000 & 0.998 & 0.999 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Forest, Sea/Lake and Residential are classified almost perfectly (Table~\ref{tab:perclass}); and thus, river and Highway are occasionally confused, because both are currently thin linear features; these confusions are, in effect, coherent with prior EuroSAT studies and point to the multispectral (NIR/SWIR) bands as the most promising route to further gains, in actual application. Agricultural and vegetation classes are being encompassed by most differences; Permanent Crop is typically confused with Annual Crop and Herbaceous Vegetation, because orchards and vineyards are sharing row-structure textures with annual fields at 10\,m resolution, in many respects. Pasture is normally confused with Annual Crop and Herbaceous Vegetation, since all three are uniform green surfaces in RGB.
+
+\subsection{Comparison with Prior Work}
+\begin{table}[t]
+\centering
+\caption{Comparison with published EuroSAT (RGB) results.}
+\label{tab:compare}
+\begin{tabular}{llc}
+\toprule
+Method & Split & Acc. (\%) \\
+\midrule
+ResNet-50~\cite{helber2019eurosat}                    & 80/20    & 98.57 \\
+DenseNet121~\cite{adegun2023review}                   & --       & 98.00 \\
+ViT, augmented~\cite{kunwar2024lulc}                  & 80/20    & 99.19 \\
+Optimized Swin-B + SWA~\cite{sharma2025swin}          & 80/20    & 99.19 \\
+GoogleNet + pre-processing~\cite{yadav2024satellite}  & 80/20    & 99.42 \\
+Swin-small + Mixup~\cite{mohammed2025benchmarking}    & 70/20/10 & 99.26 \\
+\textbf{Twins-SVT + CrossViT ensemble (ours)}         & 80/20    & \textbf{99.20} \\
+\bottomrule
+\end{tabular}
+\end{table}
+

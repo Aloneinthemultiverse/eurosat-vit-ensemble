@@ -1,0 +1,27 @@
+{
+  "method": "ensemble distillation",
+  "student": "twins_svt_small",
+  "T": 2.0,
+  "alpha": 0.5,
+  "n_val": 5400,
+  "val_counts": [
+    575,
+    612,
+    573,
+    509,
+    498,
+    397,
+    504,
+    603,
+    546,
+    583
+  ],
+  "acc_teacher_ensemble": 0.9916666666666667,
+  "ms_teacher_ensemble": 6.654384359717369,
+  "acc_student_alone": 0.9907407407407407,
+  "train_min_alone": 30.61137282848358,
+  "acc_student_kd": 0.9898148148148148,
+  "train_min_kd": 75.57532470226288,
+  "student_params_M": 23.552906,
+  "ms_student": 1.8809568136930466
+}

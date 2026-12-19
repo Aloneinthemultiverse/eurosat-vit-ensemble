@@ -1,0 +1,67 @@
+\section{Results on Other Datasets}\label{sec:transfer}
+
+To test whether the gain gathered on EuroSAT is precise to that dataset, we used the same recipe, unchanged, to UC Merced, AID and NWPU-RESISC45, in actual application; and so, only the number of output classes was changed. Each dataset was again trained with three seeds on a fixed split (Section~\ref{sec:data}).
+
+\subsection{Accuracy and Significance}
+Table~\ref{tab:transfer} summarises the findings. The ensemble outperforms both backbones on every dataset and in every one of the twelve runs (four datasets $\times$ three seeds), in actual application; indeed, Twins-SVT is the stronger backbone on AID and NWPU-RESISC45, by 0.3 and 0.7 points respectively, yet averaging it with the weaker CrossViT still raises on it, in real-world scenarios.
+
+Bluntly, the gain is increasing with dataset hurdle; indeed, measured against the mean of the two backbones, it rises from 0.15 points on EuroSAT to 0.44 points on AID and 0.74 points on NWPU-RESISC45, on the whole. On AID and NWPU-RESISC45 the enhancement over each backbone is highly noticeable (McNemar, $p\le0.0013$, pooled over three runs), to a important degree, in real-world scenarios; indeed, on NWPU-RESISC45 the ensemble is correcting 792 Twins-SVT mismatches while introducing 509 new ones ($p=4\times10^{-15}$), to a noticeable degree. On UC Merced the ensemble also wins every run, by 0.48 points on average, but the test set of 420 images yields too few disagreements to reach our 1\% threshold ($p=0.031$ against Twins-SVT and $p=0.07$ against CrossViT); we therefore treat the UC Merced finding as clear with, but not proof of, a gain.
+
+\begin{table*}[t]
+\centering
+\caption{Results on all four datasets (accuracy in \%, mean $\pm$ std over three training seeds). $\Delta_{\text{best}}$ and $\Delta_{\text{avg}}$: ensemble gain over the better backbone and over the mean of the two backbones. $p$: pooled McNemar test of the ensemble against Twins-SVT / CrossViT.}
+\label{tab:transfer}
+\begin{tabular}{lccccccc}
+\toprule
+Dataset (train ratio) & Twins-SVT & CrossViT & \textbf{Ensemble} & Ens. macro F1 & $\Delta_{\text{best}}$ & $\Delta_{\text{avg}}$ & $p$ (Twins / CrossViT) \\
+\midrule
+EuroSAT (80\%)        & 99.10 $\pm$ 0.07 & 99.05 $\pm$ 0.03 & \textbf{99.22 $\pm$ 0.06} & 99.18 & +0.12 & +0.15 & 0.0096 / 0.0004 \\
+UC Merced (80\%)      & 98.89 $\pm$ 0.27 & 98.89 $\pm$ 0.27 & \textbf{99.37 $\pm$ 0.27} & 99.25 & +0.48 & +0.48 & 0.031 / 0.070 \\
+AID (50\%)            & 97.56 $\pm$ 0.03 & 97.23 $\pm$ 0.06 & \textbf{97.84 $\pm$ 0.04} & 97.71 & +0.28 & +0.44 & 0.0013 / $4\times10^{-10}$ \\
+NWPU-RESISC45 (20\%)  & 95.08 $\pm$ 0.06 & 94.36 $\pm$ 0.02 & \textbf{95.46 $\pm$ 0.05} & 95.46 & +0.38 & +0.74 & $4\times10^{-15}$ / $6\times10^{-92}$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Error Overlap Across Datasets}
+Table~\ref{tab:overlap_all} broadens the error-overlap examination to all four datasets; in fact, on every dataset a major share of each backbone's departures isn't shared by the other - 31--50\% for Twins-SVT and 35--51\% for CrossViT; these are the mismatches that averaging can recover, broadly speaking. On NWPU-RESISC45, to take one instance, 997 test images per run are misclassified by exactly one backbone, in many respects; of the 1{,}828 images that at least one backbone misclassifies, the ensemble classifies 684 correctly, in many respects. As, the task becomes harder, the absolute number of non-shared differences rises sharply, which is explaining why the ensemble's gain grows with hurdle, broadly speaking.
+
+\begin{table}[t]
+\centering
+\caption{Mean number of misclassified test images per run. ``Only'': errors made by one backbone alone. ``Fixed'': images misclassified by at least one backbone but correctly classified by the ensemble.}
+\label{tab:overlap_all}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccc}
+\toprule
+Dataset & Only Twins & Only CrossViT & Both & Ensemble & Fixed \\
+\midrule
+EuroSAT    & 15  & 18  & 33  & 42   & 24  \\
+UC Merced  & 2   & 2   & 2   & 3    & 4   \\
+AID        & 54  & 71  & 68  & 108  & 85  \\
+NWPU       & 408 & 589 & 831 & 1144 & 684 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Comparison with Published Results}
+Table~\ref{tab:compare_transfer} places our findings next to published transformer results at the same training ratios, as reported by Zhang \emph{et al.}~\cite{zhang2021trs}, in actual application; and so, implementations, input sizes and numbers of runs differ between studies, so the comparison is indicative, in many respects. Our recipe was tuned only on EuroSAT and transferred without change, yet on NWPU-RESISC45 at 20\% training the ensemble reaches 95.46\%, really, meaning above Swin-Base (94.04\%) and DeiT-Base (93.83\%), and, within 0.1 points of Swin-Large (95.52\%) and the TRS model (95.56\%), on the whole. On UC Merced it's above Swin-Base and below TRS; On AID it's 0.6 points below the best published results, in many respects. A likely reason is that we downsample AID's $600\times600$ images to $224$ or $240$ pixels, whereas TRS was trained on AID at full $600\times600$ resolution.
+
+\begin{table}[t]
+\centering
+\caption{Comparison with published transformer results at the same training ratios (accuracy in \%). Results for other methods are taken from~\cite{zhang2021trs}.}
+\label{tab:compare_transfer}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
+\toprule
+Method & UCM (80\%) & AID (50\%) & NWPU (20\%) \\
+\midrule
+ViT-Base~\cite{dosovitskiy2021vit}      & 95.81 & 94.44 & 90.87 \\
+DeiT-Base                               & 98.56 & 96.04 & 93.83 \\
+Swin-Base~\cite{liu2021swin}            & 98.91 & 97.80 & 94.04 \\
+Swin-Large~\cite{liu2021swin}           & 99.14 & 98.46 & 95.52 \\
+TRS~\cite{zhang2021trs}                 & 99.52 & 98.48 & 95.56 \\
+\midrule
+\textbf{Ours (ensemble, 3 runs)}        & 99.37 & 97.84 & 95.46 \\
+\bottomrule
+\end{tabular}
+\end{table}

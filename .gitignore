@@ -1,0 +1,12 @@
+# model weights (too large for GitHub)
+*.pth
+*.pt
+*.ckpt
+__pycache__/
+.ruff_cache/
+# LaTeX build files
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.blg
+paper/*.zip

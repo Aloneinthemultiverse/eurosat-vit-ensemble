@@ -1,0 +1,1 @@
+{"id": "sujitnarrayan/eurosat-mutual","title": "eurosat-mutual","code_file": "run.py","language": "python","kernel_type": "script","is_private": true,"enable_gpu": true,"enable_tpu": false,"enable_internet": true,"dataset_sources": ["apollo2506/eurosat-dataset"],"kernel_sources": [],"competition_sources": [],"machine_shape": "NvidiaTeslaT4"}

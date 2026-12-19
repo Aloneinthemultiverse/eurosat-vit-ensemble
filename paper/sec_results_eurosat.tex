@@ -1,0 +1,166 @@
+\section{Results on EuroSAT}\label{sec:eurosat}
+
+Plain and uncomplicated, all findings in this section are on the fixed 80/20 split (5{,}400 test images) and are averaged over three training seeds unless stated otherwise, on the whole.
+
+\subsection{Overall Accuracy}
+Table~\ref{tab:main} reports precision and macro F1 for the two backbones and their ensemble, which is why the two backbones are almost equally correct (99.10\% and 99.05\%), broadly speaking, but averaging their probabilities raises precision to 99.22$\pm$0.06\%, so on top of that, seed-to-seed change is small (standard deviation $\le$0.07 points), in real-world scenarios. As well, even so, the gain isn't an artefact of a single lucky run; the ensemble beats both backbones in each of the three runs, on the whole.
+
+\begin{table}[t]
+\centering
+\caption{EuroSAT results (5{,}400 test images), mean $\pm$ std over three training seeds.}
+\label{tab:main}
+\begin{tabular}{lcc}
+\toprule
+Model & Accuracy (\%) & Macro F1 (\%) \\
+\midrule
+Twins-SVT-Base (SWA)     & 99.10 $\pm$ 0.07 & 99.06 $\pm$ 0.08 \\
+CrossViT-Base (SWA)      & 99.05 $\pm$ 0.03 & 99.01 $\pm$ 0.03 \\
+\textbf{Ensemble (ours)} & \textbf{99.22 $\pm$ 0.06} & \textbf{99.18 $\pm$ 0.06} \\
+\midrule
+\multicolumn{3}{l}{\emph{Individual runs (Twins / CrossViT / Ensemble):}} \\
+\multicolumn{3}{l}{Seed 42: 99.04 / 99.06 / 99.15} \\
+\multicolumn{3}{l}{Seed 1: 99.09 / 99.07 / 99.24} \\
+\multicolumn{3}{l}{Seed 2: 99.19 / 99.02 / 99.26} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Statistical Significance}
+Meaning, now that all models are inspected on the same test images, we compare them with an exact McNemar test, which is counting only the images on which two classifiers are disagreeing, in actual application; pooling the three runs (16{,}200 paired predictions), the ensemble is correcting 31 images that Twins-SVT is getting wrong while introducing 13 new differences ($p=0.0096$), and corrects 41 CrossViT errors while introducing 14 ($p=0.0004$), in many respects. Both advancements are noticeable at the 1\% level.
+
+\subsection{Why the Ensemble Helps: Error Overlap}
+Table~\ref{tab:overlap} splits each run's test errors by which backbone is making them; about a third of each backbone's departures (31\% for Twins-SVT and 35\% for CrossViT on average) are made by that backbone alone in every run, to a significant degree; in fact, what's more, those images are correctly classified by the other backbone; more accurately, averaging can, to some extent, recover such images whenever the correct model is more confident than the wrong one, in real-world scenarios. Mismatches shared by both backbones (30--36 images per run) can't be fixed by averaging, so what's more, they set a floor on the ensemble's error count, in actual application.
+
+\begin{table}[t]
+\centering
+\caption{Error overlap on EuroSAT (number of misclassified test images per run).}
+\label{tab:overlap}
+\begin{tabular}{lcccc}
+\toprule
+Seed & Only Twins & Only CrossViT & Both & Ensemble \\
+\midrule
+42 & 16 & 15 & 36 & 46 \\
+1  & 19 & 20 & 30 & 41 \\
+2  & 10 & 19 & 34 & 40 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Per-Class Results}
+Table~\ref{tab:perclass} gives the ensemble's per-class precision, recall and F1, averaged over the three runs. Forest, Sea/Lake and Residential, alongside Industrial are classified almost perfectly. Across the three runs 127 differences are made by the ensemble. And two-thirds of them fall into the five confusions: Permanent Crop $\rightarrow$ Herbaceous Vegetation (18) and $\rightarrow$ Annual Crop (17), Pasture $\rightarrow$ Annual Crop (15) and $\rightarrow$ Herbaceous Vegetation (12), and River $\rightarrow$ Highway (11). The vegetation confusions are anticipated: at 10\,m resolution, orchards, vineyards, meadows and crop fields are all green, textured surfaces in RGB. Rivers and highways are both thin linear features; these classes are where the near-infrared and short-wave infrared bands of Sentinel-2 would add the most information.
+
+\begin{table}[t]
+\centering
+\caption{Per-class results of the ensemble on EuroSAT (mean of three runs).}
+\label{tab:perclass}
+\begin{tabular}{lccc}
+\toprule
+Class & Precision & Recall & F1 \\
+\midrule
+Annual Crop           & 0.978 & 0.998 & 0.988 \\
+Forest                & 0.998 & 1.000 & 0.999 \\
+Herbaceous Veg.       & 0.983 & 0.988 & 0.985 \\
+Highway               & 0.990 & 0.995 & 0.992 \\
+Industrial            & 0.999 & 0.993 & 0.996 \\
+Pasture               & 0.991 & 0.977 & 0.984 \\
+Permanent Crop        & 0.994 & 0.976 & 0.985 \\
+Residential           & 0.996 & 0.999 & 0.998 \\
+River                 & 0.996 & 0.989 & 0.992 \\
+Sea/Lake              & 0.998 & 0.998 & 0.998 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Ablation of the Training Recipe}
+To measure what Mixup/CutMix and SWA contribute, we retrained both backbones with each component removed (seed 42, one run per setup; Table~\ref{tab:ablation}), to a significant degree; and thus, SWA is the component that matters, namely removing it costs Twins-SVT 0.35--0.44 points for the single backbones, in real-world scenarios. No measurable effect on either backbone is had by Mixup/CutMix, and in the meantime, crossViT is losing 0.05 points with Mixup/CutMix and 0.26 points without, broadly speaking. The ensemble is, broadly speaking, far less sensitive than either backbone: with any component removed it stays between 99.07\% and 99.15\%, in many respects; indeed, as, well, none of its differences from the full recipe is essential (McNemar, $p\ge0.54$). The ensemble therefore acts as a stabiliser that partly is, as a applied matter, paying for a weaker training recipe.
+
+In this extra run CrossViT alone got 99.20\%, slightly above the ensemble's 99.15\% (a difference of three images), on the whole; the runs in Table~\ref{tab:main} used the same seed. Only the same, this reflects GPU non-determinism; it indicates a single backbone can occasionally match the ensemble; what the ensemble offers is a consistently (specifically in this setting) high finding without knowing in advance which backbone will be stronger, in actual application.
+
+\begin{table}[t]
+\centering
+\caption{Ablation on EuroSAT (seed 42, accuracy in \%).}
+\label{tab:ablation}
+\begin{tabular}{ccccc}
+\toprule
+Mixup/CutMix & SWA & Twins & CrossViT & Ensemble \\
+\midrule
+\checkmark & \checkmark & 99.07 & 99.20 & 99.15 \\
+\checkmark & --         & 98.72 & 99.15 & 99.13 \\
+--         & \checkmark & 99.13 & 99.20 & 99.15 \\
+--         & --         & 98.69 & 98.94 & 99.07 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Can the Backbones Be Combined Better?}
+My point is, probability averaging treats the two backbones as autonomous experts, really, we tested three ways of making them interact more closely, each on seed 42 against the same pair of trained backbones (Table~\ref{tab:interact}), in actual application; indeed, all models in this table were verified, through the same input pipeline, so their numbers differ slightly from Table~\ref{tab:main}, broadly speaking.
+
+\textbf{Learned cross-attention fusion.} Plus both backbones are often frozed and trained a small fusion module (3.7\,M coefficients, two bidirectional cross-attention blocks) in which each backbone's tokens attend to the other's before a shared classifier; it hit 99.11\%, against 99.17\% for averaging ($p=0.51$), to a significant degree; indeed, also, the module can, of course, only learn from training images, which both backbones already are fitting almost perfectly, in real-world scenarios. Still it never sees the cases where one backbone is, broadly speaking, usually wrong; also, the other is mainly right, on the whole.
+
+\textbf{Deep mutual learning.} As, well, both backbones were jointly trained from ImageNet weights, adding to each one's loss a KL term towards the other's predictions~\cite{zhang2018dml}, on the whole; mutual learning made the backbones more alike - the number of test images on which they're disagreeing fell from 40 to 31, and CrossViT's own differences from 16 to 8, on the whole. CrossViT sharpened slightly (99.06\%$\rightarrow$99.20\%, $p=0.18$), but the ensemble didn't change (99.17\% in both cases), to a significant degree; indeed, each backbone gained what the ensemble lost.
+
+\textbf{Ensemble distillation.} The ensemble was distiled into Twins-SVT-Small (23.6\,M factors)~\cite{hinton2015distill}; more accurately, the distilled student got 98.98\%, slightly below the same student trained without a teacher (99.07\%, $p=0.36$), to a significant degree. They trained alone is significant in its own right - it comes, within 0.10 points of the ensemble with 7$\times$ fewer factors and runs 3.5$\times$ faster, in many respects.
+
+Straightforward averaging is currently beaten by none of the three methods; On EuroSAT the ensemble's benefit comes from the backbones being separate, not from the way they're combined, to a significant degree.
+
+\begin{table}[t]
+\centering
+\caption{Alternatives to probability averaging on EuroSAT (seed 42). $p$: McNemar test against the reference in brackets.}
+\label{tab:interact}
+\begin{tabular}{lcc}
+\toprule
+Method & Acc. (\%) & $p$ \\
+\midrule
+Probability averaging (ours)        & 99.17 & -- \\
+Cross-attention fusion              & 99.11 & 0.51 [avg.] \\
+Mutual learning, ensemble           & 99.17 & 1.00 [avg.] \\
+Mutual learning, CrossViT alone     & 99.20 & 0.18 [CrossViT] \\
+Twins-SVT-Small, trained alone      & 99.07 & -- \\
+Twins-SVT-Small, distilled          & 98.98 & 0.36 [alone] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Computational Cost}
+Table~\ref{tab:cost} On a T4 GPU, lists training time and inference speed, and what's more, the ensemble costs the sum of its two members, covering about two hours of training and roughly 24\,ms per image when the backbones run one after the other, against 9\,ms for Twins-SVT alone, broadly speaking. Measured in the same mixed-precision setting, the ensemble takes 6.7\,ms per image and Twins-SVT-Small 1.9\,ms; the small model is reaching 99.07\%, only 0.10 points below the ensemble, on the whole; indeed, the ensemble is therefore worthwhile mainly when its accuracy gain and robustness matter more than speed, in real-world scenarios.
+
+\begin{table}[t]
+\centering
+\caption{Cost on EuroSAT, single T4 GPU (mean of three runs; inference with batch 32).}
+\label{tab:cost}
+\begin{tabular}{lccc}
+\toprule
+Model & Params & Train (min) & ms / image \\
+\midrule
+Twins-SVT-Base   & 55.3\,M  & 54 & 9.2 \\
+CrossViT-Base    & 103.9\,M & 67 & 15.0 \\
+Ensemble         & 159.2\,M & 121 & 24.2 \\
+Twins-SVT-Small$^\dagger$ & 23.6\,M & 31 & 1.9 \\
+\bottomrule
+\multicolumn{4}{l}{\footnotesize $^\dagger$Single run; timed with mixed precision.}
+\end{tabular}
+\end{table}
+
+\subsection{Comparison with Prior Work}
+Table~\ref{tab:compare} lists published RGB EuroSAT results. Protocols differ between papers (split ratio, validation subset, number of runs), so the comparison is indicative only, to a significant degree. To our knowledge, ours is the only finding in the table reported as a mean over repeated runs with a significance test, to a significant degree; our mean of 99.22\% is level with the best single-run 80/20 transformer results (99.19\%~\cite{kunwar2024lulc,sharma2025swin}); the 0.03-point difference is smaller than our own seed-to-seed standard departure, so we don't claim to outperform them, broadly speaking.
+
+\begin{table}[t]
+\centering
+\caption{Comparison with published EuroSAT (RGB) results.}
+\label{tab:compare}
+\begin{tabular}{llc}
+\toprule
+Method & Split & Acc. (\%) \\
+\midrule
+ResNet-50~\cite{helber2019eurosat}                    & 80/20    & 98.57 \\
+DenseNet121~\cite{adegun2023review}                   & --       & 98.00 \\
+ViT, augmented~\cite{kunwar2024lulc}                  & 80/20    & 99.19 \\
+Optimized Swin-B + SWA~\cite{sharma2025swin}          & 80/20    & 99.19 \\
+Swin-small + Mixup~\cite{mohammed2025benchmarking}    & 70/20/10 & 99.26 \\
+GoogleNet + pre-processing~\cite{yadav2024satellite}  & 80/20$^\ast$ & 99.42 \\
+\textbf{Twins-SVT + CrossViT (ours, 3 runs)}          & 80/20    & \textbf{99.22 $\pm$ 0.06} \\
+\bottomrule
+\multicolumn{3}{l}{\footnotesize $^\ast$Reported with k-fold cross-validation.}
+\end{tabular}
+\end{table}
+

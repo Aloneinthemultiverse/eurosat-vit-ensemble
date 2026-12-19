@@ -1,0 +1,50 @@
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\footnotesize,
+  >=Stealth,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=9mm, inner sep=3pt, fill=white},
+  stage/.style={box, fill=blue!6},
+  model/.style={box, fill=orange!12, minimum width=37mm, minimum height=14mm},
+  outbox/.style={box, fill=green!10},
+  arr/.style={->, thick},
+  note/.style={align=left, font=\scriptsize, text width=200mm}
+]
+% input and augmentation
+\node[box, minimum width=15mm] (img) {Input\\image};
+\node[stage, right=5mm of img, minimum width=27mm] (aug) {Augmentation\\\scriptsize flips, rotation $\pm180^\circ$,\\\scriptsize brightness/contrast};
+\node[stage, right=5mm of aug, minimum width=20mm] (mix) {Mixup /\\CutMix\\\scriptsize (training only)};
+
+% two branches
+\node[box, right=7mm of mix, yshift=11mm, minimum width=14mm] (r1) {Resize\\$224^2$};
+\node[box, right=7mm of mix, yshift=-11mm, minimum width=14mm] (r2) {Resize\\$240^2$};
+\node[model, right=5mm of r1] (twins) {\textbf{Twins-SVT-Base}\\\scriptsize 4-stage pyramid, local (LSA)\\\scriptsize + global sub-sampled (GSA) attn.};
+\node[model, right=5mm of r2] (cross) {\textbf{CrossViT-Base}\\\scriptsize small (12\,px) + large (16\,px) patch\\\scriptsize branches, cross-attention fusion};
+\node[outbox, right=12mm of twins, minimum width=12mm] (pt) {$\mathbf{p}^{T}(x)$};
+\node[outbox, right=12mm of cross, minimum width=12mm] (pc) {$\mathbf{p}^{C}(x)$};
+
+% fusion
+\node[outbox, minimum width=22mm, anchor=west] (avg) at ($(pt.east)!0.5!(pc.east)+(6mm,0)$) {Average\\$\tfrac12\big(\mathbf{p}^{T}{+}\mathbf{p}^{C}\big)$};
+\node[outbox, right=5mm of avg, minimum width=13mm] (yhat) {$\hat{y}=\arg\max$};
+
+\draw[arr] (img) -- (aug);
+\draw[arr] (aug) -- (mix);
+\draw[arr] (mix.east) -- ++(3mm,0) |- (r1.west);
+\draw[arr] (mix.east) -- ++(3mm,0) |- (r2.west);
+\draw[arr] (r1) -- (twins);
+\draw[arr] (r2) -- (cross);
+\draw[arr] (twins) -- node[above, font=\scriptsize]{softmax} (pt);
+\draw[arr] (cross) -- node[below, font=\scriptsize]{softmax} (pc);
+\draw[arr] (pt.east) -| (avg.north);
+\draw[arr] (pc.east) -| (avg.south);
+\draw[arr] (avg) -- (yhat);
+
+% training note
+\node[note, anchor=north west] (tn) at ($(img.west|-cross.south)+(0,-4mm)$) {%
+\textbf{Training (each backbone, independently):} ImageNet initialisation; AdamW, constant learning rate $4{\times}10^{-5}$, weight decay $10^{-4}$; effective batch 64; mixed precision; 15 epochs;
+How about this, soft-target cross-entropy with label smoothing 0.1; Stochastic Weight Averaging over epochs 11--15; in turn, the ensemble weight is fixed at $0.5$ (no tuning on test data).};
+\end{tikzpicture}}
+\caption{Overview of the method. Each image is increased, resized to each backbone's native resolution and classified by two independently fine-tuned transformers with varied attention designs, in many respects. Their class probabilities are averaged with equal weight. At test time, augmentation and Mixup/CutMix are switched off.}
+\label{fig:arch}
+\end{figure*}

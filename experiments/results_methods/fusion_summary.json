@@ -1,0 +1,22 @@
+{
+  "method": "cross-attention fusion",
+  "n_val": 5400,
+  "val_counts": [
+    575,
+    612,
+    573,
+    509,
+    498,
+    397,
+    504,
+    603,
+    546,
+    583
+  ],
+  "acc_twins": 0.9894444444444445,
+  "acc_cross": 0.9905555555555555,
+  "acc_avg_ensemble": 0.9916666666666667,
+  "acc_fusion": 0.9911111111111112,
+  "fusion_train_min": 20.414907896518706,
+  "fusion_params_M": 3.659018
+}
